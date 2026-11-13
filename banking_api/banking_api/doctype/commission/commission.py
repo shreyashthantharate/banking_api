@@ -1574,6 +1574,91 @@ def truncate_commission_and_payments(clear_commission=1, clear_payments=1):
     return {"status": "success", "message": _("Successfully cleared: {0}").format(", ".join(cleared))}
 
 
+@frappe.whitelist()
+def delete_commissions_by_date(target_date=None):
+    """
+    Delete Commission records and their associated Commission Items for a specific date or T-2 date.
+    
+    Logic:
+    - If target_date is not passed, it operates on the T-2 date (today - 2 days):
+      * If today is 1st of a month, T-2 is 2 days before today (e.g. Nov 29 for Dec 1).
+      * If today is 2nd of a month, Nov 30 is preserved (last date of previous month is preserved)
+        and it does not delete previous month's final snapshot.
+    - If target_date is explicitly passed, it parses DD-MM-YYYY or standard formats and deletes records of that date.
+    """
+    frappe.only_for(("System Manager",))
+
+    if target_date:
+        if isinstance(target_date, str):
+            target_date = target_date.strip()
+            # Handle DD-MM-YYYY format
+            if "-" in target_date and len(target_date.split("-")[0]) == 2 and len(target_date.split("-")[2]) == 4:
+                parsed_date = datetime.strptime(target_date, "%d-%m-%Y").date()
+            else:
+                parsed_date = getdate(target_date)
+        else:
+            parsed_date = getdate(target_date)
+    else:
+        today = date.today()
+        # On 2nd of the month, today - 2 days is the end of the previous month.
+        # Preserve the previous month's end snapshot:
+        if today.day == 2:
+            return {
+                "status": "skipped",
+                "message": _("Skipped deletion: Preserving last date records of previous month.")
+            }
+        # T-2 date (the date whose calculations were done on T-1 and are now being refreshed)
+        parsed_date = today - relativedelta(days=2)
+
+    date_str = parsed_date.strftime("%Y-%m-%d")
+
+    # Fetch commission records matching the date
+    commissions = frappe.db.get_all(
+        "Commission",
+        filters={"date": date_str},
+        pluck="name"
+    )
+
+    if not commissions:
+        return {
+            "status": "none",
+            "message": _("No Commission records found for date {0}.").format(parsed_date.strftime("%d-%m-%Y")),
+            "count": 0
+        }
+
+    # Delete child Commission Items first
+    frappe.db.sql(
+        """
+        DELETE FROM `tabCommission Item`
+        WHERE parenttype = 'Commission'
+        AND parentfield = 'commission_items'
+        AND parent IN %(commissions)s
+        """,
+        {"commissions": tuple(commissions)}
+    )
+
+    # Delete Commission parent records
+    frappe.db.sql(
+        """
+        DELETE FROM `tabCommission`
+        WHERE name IN %(commissions)s
+        """,
+        {"commissions": tuple(commissions)}
+    )
+
+    frappe.db.commit()
+
+    return {
+        "status": "success",
+        "message": _("Successfully deleted {0} Commission record(s) for date {1}.").format(
+            len(commissions), parsed_date.strftime("%d-%m-%Y")
+        ),
+        "deleted_date": parsed_date.strftime("%d-%m-%Y"),
+        "count": len(commissions)
+    }
+
+
+
 def _get_deferred_product(product_name):
     """
     Load Product including its deferred child table.
