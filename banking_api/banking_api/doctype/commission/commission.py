@@ -2856,12 +2856,59 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
     }
 
 
-def _link_commission_items_to_payment(payment_name, agent_code, due_date=None):
+def _link_commission_items_to_payment(
+    payment_name,
+    agent_code=None,
+    due_date=None,
+    item_name=None,
+    commission_type="Normal",
+    commission_name=None,
+    year_no=None,
+):
     """
-    Link Commission Payment reference to Commission Item child table rows
-    for the agent and month of due_date, preventing duplicate payments.
+    Link Commission Payment reference to Commission Item child table row(s).
+
+    - For Deferred commission:
+      Each yearly deferred row gets its own individual Commission Payment.
+      Links specific row by `item_name`, or by (`commission_name`, `year_no`).
+    - For Normal commission:
+      Links all Normal Commission Item child rows for the agent and month of due_date.
     """
-    if not payment_name or not agent_code:
+    if not payment_name:
+        return
+
+    if commission_type == "Deferred":
+        if item_name:
+            frappe.db.sql(
+                """
+                UPDATE `tabCommission Item`
+                SET payment_reference = %(payment_name)s
+                WHERE name = %(item_name)s
+                  AND commission_type = 'Deferred'
+                """,
+                {"payment_name": payment_name, "item_name": item_name},
+            )
+        elif commission_name and year_no:
+            frappe.db.sql(
+                """
+                UPDATE `tabCommission Item`
+                SET payment_reference = %(payment_name)s
+                WHERE parent = %(commission_name)s
+                  AND parenttype = 'Commission'
+                  AND parentfield = 'commission_items'
+                  AND commission_type = 'Deferred'
+                  AND year_no = %(year_no)s
+                """,
+                {
+                    "payment_name": payment_name,
+                    "commission_name": commission_name,
+                    "year_no": cint(year_no),
+                },
+            )
+        return
+
+    # Normal commission linking
+    if not agent_code:
         return
 
     due_date = due_date or frappe.utils.today()
@@ -2873,6 +2920,7 @@ def _link_commission_items_to_payment(payment_name, agent_code, due_date=None):
         INNER JOIN `tabCommission` c ON c.name = ci.parent
         SET ci.payment_reference = %(payment_name)s
         WHERE c.agent_code = %(agent_code)s
+          AND ci.commission_type != 'Deferred'
           AND YEAR(c.creation) = %(year)s
           AND MONTH(c.creation) = %(month)s
           AND (ci.payment_reference IS NULL OR ci.payment_reference = '' OR ci.payment_reference = %(payment_name)s)
@@ -6988,6 +7036,14 @@ def _create_missing_deferred_payments_optimized():
             ignore_permissions=True
         )
 
+        _link_commission_items_to_payment(
+            payment_name=payment_doc.name,
+            commission_type="Deferred",
+            item_name=item.item_name,
+            commission_name=item.commission_name,
+            year_no=payment_year,
+        )
+
         existing_keys.add(key)
 
     frappe.db.commit()
@@ -7229,6 +7285,14 @@ def _create_deferred_payment_records(commission_doc):
         )
 
         payment_doc.insert(ignore_permissions=True)
+
+        _link_commission_items_to_payment(
+            payment_name=payment_doc.name,
+            commission_type="Deferred",
+            item_name=deferred_row.name,
+            commission_name=commission_doc.name,
+            year_no=payment_year,
+        )
 
         payment_results.append({
             "created": True,
