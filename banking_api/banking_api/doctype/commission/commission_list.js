@@ -410,6 +410,75 @@ frappe.listview_settings["Commission"] = {
                     },
                     action_label
                 );
+
+                // 7. Delete Commission by Date
+                page.add_inner_button(
+                    __("Delete Commission by Date"),
+                    () => {
+                        const d = new frappe.ui.Dialog({
+                            title: __("Delete Commission by Date"),
+                            fields: [
+                                {
+                                    fieldtype: "HTML",
+                                    fieldname: "info_html",
+                                    options: `<div class="alert alert-warning" style="margin-bottom: 12px; font-size: 13px;">
+                                        Select the date to delete all matching Commission records and their Commission Items.
+                                    </div>`
+                                },
+                                {
+                                    label: __("Select Date"),
+                                    fieldname: "target_date",
+                                    fieldtype: "Date",
+                                    reqd: 1,
+                                    default: frappe.datetime.get_today()
+                                }
+                            ],
+                            primary_action_label: __("Delete"),
+                            primary_action(values) {
+                                if (!values.target_date) {
+                                    frappe.msgprint(__("Please select a date."));
+                                    return;
+                                }
+
+                                const formatted_date = frappe.datetime.str_to_user(values.target_date);
+
+                                frappe.confirm(
+                                    __("Are you sure you want to delete all Commission records and items for date {0}?", [formatted_date]),
+                                    () => {
+                                        d.hide();
+                                        frappe.call({
+                                            method: "banking_api.banking_api.doctype.commission.commission.delete_commissions_by_date",
+                                            args: {
+                                                target_date: values.target_date
+                                            },
+                                            freeze: true,
+                                            freeze_message: __("Deleting Commission records for {0}...", [formatted_date]),
+                                            callback(r) {
+                                                if (r.message) {
+                                                    if (r.message.status === "success") {
+                                                        frappe.show_alert({
+                                                            message: r.message.message,
+                                                            indicator: "green"
+                                                        });
+                                                        listview.refresh();
+                                                    } else if (r.message.status === "none" || r.message.status === "skipped") {
+                                                        frappe.msgprint({
+                                                            title: __("Notice"),
+                                                            message: r.message.message,
+                                                            indicator: "orange"
+                                                        });
+                                                    }
+                                                }
+                                            }
+                                        });
+                                    }
+                                );
+                            }
+                        });
+                        d.show();
+                    },
+                    action_label
+                );
             }
         }
 
