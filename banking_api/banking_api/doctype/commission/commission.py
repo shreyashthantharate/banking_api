@@ -1626,7 +1626,43 @@ def delete_commissions_by_date(target_date=None):
             "count": 0
         }
 
-    # Delete child Commission Items first
+    # Find linked Commission Payment references from child items and commission field
+    payment_refs = frappe.db.sql(
+        """
+        SELECT DISTINCT payment_reference
+        FROM `tabCommission Item`
+        WHERE parenttype = 'Commission'
+        AND parentfield = 'commission_items'
+        AND parent IN %(commissions)s
+        AND payment_reference IS NOT NULL
+        AND payment_reference != ''
+        """,
+        {"commissions": tuple(commissions)},
+        pluck="payment_reference"
+    )
+
+    # Also find any Commission Payment records referencing these commission names directly
+    direct_payment_refs = frappe.db.get_all(
+        "Commission Payment",
+        filters={"commission": ["in", commissions]},
+        pluck="name"
+    )
+
+    all_payment_refs = set(payment_refs or []) | set(direct_payment_refs or [])
+
+    # Delete linked Commission Payment records if any
+    deleted_payments_count = 0
+    if all_payment_refs:
+        frappe.db.sql(
+            """
+            DELETE FROM `tabCommission Payment`
+            WHERE name IN %(payments)s
+            """,
+            {"payments": tuple(all_payment_refs)}
+        )
+        deleted_payments_count = len(all_payment_refs)
+
+    # Delete child Commission Items
     frappe.db.sql(
         """
         DELETE FROM `tabCommission Item`
@@ -1650,11 +1686,12 @@ def delete_commissions_by_date(target_date=None):
 
     return {
         "status": "success",
-        "message": _("Successfully deleted {0} Commission record(s) for date {1}.").format(
-            len(commissions), parsed_date.strftime("%d-%m-%Y")
+        "message": _("Successfully deleted {0} Commission record(s) and {1} linked Payment record(s) for date {2}.").format(
+            len(commissions), deleted_payments_count, parsed_date.strftime("%d-%m-%Y")
         ),
         "deleted_date": parsed_date.strftime("%d-%m-%Y"),
-        "count": len(commissions)
+        "count": len(commissions),
+        "deleted_payments_count": deleted_payments_count
     }
 
 
