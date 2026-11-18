@@ -186,6 +186,7 @@
   {
    "fieldname": "agent_code",
    "fieldtype": "Data",
+   "in_standard_filter": 1,
    "label": "Agent Code"
   },
   {
@@ -229,7 +230,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-13 16:16:30.206262",
+ "modified": "2026-11-18 10:38:23.308506",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Payment",
