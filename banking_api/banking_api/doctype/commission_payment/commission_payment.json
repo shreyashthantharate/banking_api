@@ -25,6 +25,7 @@
   "due_date",
   "agent_code",
   "agent_saving_account",
+  "commission_creation_date",
   "agent_scheme_section",
   "gross_commission",
   "security_deposit_amount",
@@ -230,13 +231,18 @@
    "fieldtype": "Link",
    "label": "Commission Request Reference",
    "options": "Commission Request"
+  },
+  {
+   "fieldname": "commission_creation_date",
+   "fieldtype": "Date",
+   "label": "Commission Creation Date"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-30 16:24:25.504796",
+ "modified": "2026-11-30 17:28:16.780627",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Payment",
