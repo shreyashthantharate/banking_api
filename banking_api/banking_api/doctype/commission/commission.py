@@ -1220,7 +1220,8 @@ def fetch_and_create_commission(from_date=None, to_date=None):
         max_allowed_date = frappe.utils.add_days(frappe.utils.today(), -1)
         if str(to_date) > str(max_allowed_date):
             frappe.throw(
-                _("To Date cannot be today or a future date. Maximum allowed date is {0} (T-1).").format(max_allowed_date)
+                _("To Date cannot be today or a future date. Maximum allowed date is {0} (T-1).").format(
+                    max_allowed_date)
             )
         if from_date and str(from_date) > str(to_date):
             frappe.throw(_("From Date cannot be after To Date."))
@@ -1263,7 +1264,8 @@ def fetch_and_create_commission(from_date=None, to_date=None):
         update_tuples = []
 
         # Determine effective sync date (custom to_date, or T-1 report_date)
-        query_dates = get_commission_query_dates(from_date=from_date, to_date=to_date)
+        query_dates = get_commission_query_dates(
+            from_date=from_date, to_date=to_date)
         sync_date = query_dates.get("present_date")
 
         # Process Query 2
@@ -1352,8 +1354,10 @@ def run_fetch_and_create_commission_with_progress(limit=None, from_date=None, to
 
         conn = db_connection()
 
-        query_1_rows = _run_query(conn, get_query_1(from_date=from_date, to_date=to_date))
-        query_2_rows = _run_query(conn, get_query_2(from_date=from_date, to_date=to_date))
+        query_1_rows = _run_query(conn, get_query_1(
+            from_date=from_date, to_date=to_date))
+        query_2_rows = _run_query(conn, get_query_2(
+            from_date=from_date, to_date=to_date))
 
         if limit:
             if len(query_2_rows) >= limit:
@@ -1374,7 +1378,8 @@ def run_fetch_and_create_commission_with_progress(limit=None, from_date=None, to
         insert_tuples = []
         update_tuples = []
 
-        query_dates = get_commission_query_dates(from_date=from_date, to_date=to_date)
+        query_dates = get_commission_query_dates(
+            from_date=from_date, to_date=to_date)
         sync_date = query_dates.get("present_date")
 
         try:
@@ -1578,7 +1583,7 @@ def truncate_commission_and_payments(clear_commission=1, clear_payments=1):
 def delete_commissions_by_date(target_date=None):
     """
     Delete Commission records and their associated Commission Items for a specific date or T-2 date.
-    
+
     Logic:
     - If target_date is not passed, it operates on the T-2 date (today - 2 days):
       * If today is 1st of a month, T-2 is 2 days before today (e.g. Nov 29 for Dec 1).
@@ -1693,7 +1698,6 @@ def delete_commissions_by_date(target_date=None):
         "count": len(commissions),
         "deleted_payments_count": deleted_payments_count
     }
-
 
 
 def _get_deferred_product(product_name):
@@ -2625,7 +2629,8 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
                 NULLIF(TRIM(c.final_net_pay), '')
                 AS DECIMAL(18,2)
             )
-        ) AS finalnetpay
+        ) AS finalnetpay,
+        MIN(c.date) AS commission_creation_date
 
     FROM `tabCommission` c
     WHERE c.agent_code = %(agent_code)s
@@ -2676,6 +2681,7 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
     netpay_amount = flt(totals.get("netpay_amount"))
     deduction_amount = flt(totals.get("deduction_amount"))
     final_netpay = flt(totals.get("final_netpay"))
+    commission_creation_date = totals.get("commission_creation_date")
 
     if gross_commission <= 0 and netpay_amount <= 0:
         return {
@@ -2770,6 +2776,7 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
         payment_doc.final_netpay = (
             payment_data["final_netpay"]
         )
+        payment_doc.commission_creation_date = commission_creation_date
 
         payment_doc.payment_status = "Pending"
         payment_doc.save(ignore_permissions=True)
@@ -2819,6 +2826,7 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
         "agent_saving_account": (
             agent_saving_account
         ),
+        "commission_creation_date": commission_creation_date,
         "payment_type": "Normal",
         "payment_year": 1,
         "due_date": due_date,
@@ -7249,6 +7257,7 @@ def _create_deferred_payment_records(commission_doc):
             "agent_saving_account": (
                 commission_doc.agent_saving_account
             ),
+            "commission_creation_date": commission_doc.date,
             "payment_type": "Deferred",
             "payment_year": payment_year,
             "due_date": deferred_row.due_date,
