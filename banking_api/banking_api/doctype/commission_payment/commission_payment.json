@@ -34,10 +34,13 @@
   "tds_amount",
   "deduction_amount",
   "final_netpay",
+  "group_wise_details_section",
+  "group_wise_details",
   "payment_status_section",
   "payment_status",
   "payment_initiated_on",
   "paid_on",
+  "column_break_sadq",
   "transaction_id",
   "retry_count",
   "failure_reason"
@@ -137,7 +140,7 @@
   {
    "fieldname": "final_netpay",
    "fieldtype": "Currency",
-   "label": "Final Net Pay"
+   "label": "Final NetPay"
   },
   {
    "fieldname": "netpay_amount",
@@ -236,13 +239,28 @@
    "fieldname": "commission_creation_date",
    "fieldtype": "Date",
    "label": "Commission Creation Date"
+  },
+  {
+   "fieldname": "column_break_sadq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "group_wise_details",
+   "fieldtype": "Table",
+   "label": "Group Wise Details",
+   "options": "Group Wise Commission Details"
+  },
+  {
+   "fieldname": "group_wise_details_section",
+   "fieldtype": "Section Break",
+   "label": "Group Wise Details"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-30 17:28:16.780627",
+ "modified": "2026-12-10 17:17:53.357415",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Payment",

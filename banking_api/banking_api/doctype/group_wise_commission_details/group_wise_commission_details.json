@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-10 17:09:18.447810",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "group_wise_commission_details",
+  "group_name",
+  "group_wise_gross_commission_amount",
+  "group_wise_security_deposit_amount",
+  "group_wise_netpay_amount",
+  "column_break_aadc",
+  "group_wise_tds_amount",
+  "group_wise_deduction_amount",
+  "group_wise_final_netpay_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "group_wise_commission_details",
+   "fieldtype": "Section Break",
+   "label": "Group Wise Commission Details"
+  },
+  {
+   "fieldname": "group_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Group Name"
+  },
+  {
+   "fieldname": "group_wise_gross_commission_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Gross Commission"
+  },
+  {
+   "fieldname": "group_wise_security_deposit_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Security Deposit"
+  },
+  {
+   "fieldname": "group_wise_netpay_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Netpay"
+  },
+  {
+   "fieldname": "column_break_aadc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "group_wise_tds_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "TDS"
+  },
+  {
+   "fieldname": "group_wise_deduction_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Deduction"
+  },
+  {
+   "fieldname": "group_wise_final_netpay_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Final Netpay"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-10 17:18:28.517196",
+ "modified_by": "Administrator",
+ "module": "Banking Api",
+ "name": "Group Wise Commission Details",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
