@@ -1,0 +1,318 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-12-10 12:26:29.802850",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_wuaq",
+  "basic_information_section",
+  "transaction_date",
+  "transaction_type",
+  "transaction_purpose",
+  "transaction_status",
+  "execution_mode",
+  "scheduled_date",
+  "scheduled_time",
+  "posting_date",
+  "remarks",
+  "account_entries",
+  "amended_from",
+  "naming_series",
+  "source_references_section",
+  "source_doctype",
+  "source_document",
+  "commission_request",
+  "parent_sahayog_journal_entry",
+  "transaction_totals_section",
+  "total_debit",
+  "total_credit",
+  "difference_amount",
+  "finacle_execution_information",
+  "finacle_status",
+  "finacle_transaction_id",
+  "finacle_transaction_date",
+  "last_execution_date",
+  "next_retry_date",
+  "retry_count",
+  "maximum_retry_count",
+  "last_error",
+  "finacle_response",
+  "execution_control_section",
+  "is_submitted_for_execution",
+  "is_locked_entry",
+  "execution_completed",
+  "completed_on",
+  "execution_logs"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_wuaq",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "basic_information_section",
+   "fieldtype": "Column Break",
+   "label": "Basic information"
+  },
+  {
+   "description": "Date of the financial transaction",
+   "fieldname": "transaction_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Transaction Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "transaction_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Transaction Type",
+   "options": "\nGL Distribution\nSOL Agent Payment\nGeneral",
+   "reqd": 1
+  },
+  {
+   "description": "Description of the transaction",
+   "fieldname": "transaction_purpose",
+   "fieldtype": "Data",
+   "label": "Transaction Purpose"
+  },
+  {
+   "description": "Current Status of the Transaction",
+   "fieldname": "transaction_status",
+   "fieldtype": "Select",
+   "label": "Transaction Status",
+   "options": "\nDraft\nReady\nScheduled\nQueued\nProcessing\nSuccess\nFailed\nPartially Completed\nReconciliation Required\nCancelled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "execution_mode",
+   "fieldtype": "Select",
+   "label": "Execution Mode",
+   "options": "Immediate\nScheduled\nManual",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scheduled_date",
+   "fieldtype": "Date",
+   "label": "Scheduled Date"
+  },
+  {
+   "fieldname": "scheduled_time",
+   "fieldtype": "Time",
+   "label": "Scheduled Time"
+  },
+  {
+   "description": "Actual successful posting date",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "description": "Transaction remarks",
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "account_entries",
+   "fieldtype": "Table",
+   "label": "Account Entries",
+   "options": "Sahayog Journal Entry Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Sahayog Journal Entry",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "SJE-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source_references_section",
+   "fieldtype": "Section Break",
+   "label": "Source References"
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Data",
+   "label": "Source Doctype"
+  },
+  {
+   "fieldname": "source_document",
+   "fieldtype": "Data",
+   "label": "Source Document"
+  },
+  {
+   "fieldname": "commission_request",
+   "fieldtype": "Link",
+   "label": "Commission Request",
+   "options": "Commission Request"
+  },
+  {
+   "fieldname": "parent_sahayog_journal_entry",
+   "fieldtype": "Link",
+   "label": "Parent Sahayog Journal Entry",
+   "options": "Sahayog Journal Entry"
+  },
+  {
+   "fieldname": "transaction_totals_section",
+   "fieldtype": "Section Break",
+   "label": "Transaction Totals"
+  },
+  {
+   "fieldname": "total_debit",
+   "fieldtype": "Currency",
+   "label": "Total Debit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total_credit",
+   "fieldtype": "Currency",
+   "label": "Total Credit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "difference_amount",
+   "fieldtype": "Currency",
+   "label": "Difference Amount",
+   "reqd": 1
+  },
+  {
+   "fieldname": "finacle_execution_information",
+   "fieldtype": "Section Break",
+   "label": "Finacle Execution Information"
+  },
+  {
+   "fieldname": "finacle_status",
+   "fieldtype": "Select",
+   "label": "Finacle Status",
+   "options": "Not Initiated\nPending\nProcessing\nSuccess\nFailed\nUnknown\nPartial",
+   "reqd": 1
+  },
+  {
+   "fieldname": "finacle_transaction_id",
+   "fieldtype": "Data",
+   "label": "Finacle Transaction ID"
+  },
+  {
+   "fieldname": "finacle_transaction_date",
+   "fieldtype": "Datetime",
+   "label": "Finacle Transaction Date"
+  },
+  {
+   "description": "Last API execution attempt",
+   "fieldname": "last_execution_date",
+   "fieldtype": "Datetime",
+   "label": "Last Execution Date"
+  },
+  {
+   "description": "Scheduled retry date",
+   "fieldname": "next_retry_date",
+   "fieldtype": "Datetime",
+   "label": "Next Retry Date"
+  },
+  {
+   "default": "0",
+   "fieldname": "retry_count",
+   "fieldtype": "Int",
+   "label": "Retry Count",
+   "reqd": 1
+  },
+  {
+   "default": "10",
+   "fieldname": "maximum_retry_count",
+   "fieldtype": "Int",
+   "label": "Maximum Retry Count",
+   "reqd": 1
+  },
+  {
+   "description": "Last execution error",
+   "fieldname": "last_error",
+   "fieldtype": "Long Text",
+   "label": "Last Error"
+  },
+  {
+   "description": "Latest complete Finacle response",
+   "fieldname": "finacle_response",
+   "fieldtype": "Code",
+   "label": "Finacle Response"
+  },
+  {
+   "fieldname": "execution_control_section",
+   "fieldtype": "Section Break",
+   "label": "Execution Control"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_submitted_for_execution",
+   "fieldtype": "Check",
+   "label": "Is Submitted for Execution"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_locked_entry",
+   "fieldtype": "Check",
+   "label": "Is Locked"
+  },
+  {
+   "default": "0",
+   "fieldname": "execution_completed",
+   "fieldtype": "Check",
+   "label": "Execution Completed"
+  },
+  {
+   "description": "Final successful completion date time",
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed On"
+  },
+  {
+   "fieldname": "execution_logs",
+   "fieldtype": "Table",
+   "label": "Execution Logs",
+   "options": "Sahayog Journal Entry Execution Log"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-10 15:25:54.519268",
+ "modified_by": "Administrator",
+ "module": "Banking Api",
+ "name": "Sahayog Journal Entry",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

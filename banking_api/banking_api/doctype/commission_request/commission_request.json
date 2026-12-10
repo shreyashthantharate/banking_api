@@ -9,7 +9,9 @@
   "commission_date",
   "amended_from",
   "maker_user_id",
-  "checker_user_id"
+  "checker_user_id",
+  "sje_section",
+  "sje_details"
  ],
  "fields": [
   {
@@ -42,13 +44,24 @@
    "fieldname": "checker_user_id",
    "fieldtype": "Data",
    "label": "Checker User Id"
+  },
+  {
+   "fieldname": "sje_section",
+   "fieldtype": "Section Break",
+   "label": "Sahayog Journal Entry Details"
+  },
+  {
+   "fieldname": "sje_details",
+   "fieldtype": "Table",
+   "label": "Sahayog Journal Entries",
+   "options": "Commission Request SJE Detail"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-03 13:32:15.198522",
+ "modified": "2026-12-10 14:04:31.426070",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Request",

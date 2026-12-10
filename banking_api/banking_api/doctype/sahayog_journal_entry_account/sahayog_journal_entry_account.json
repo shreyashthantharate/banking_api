@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-10 13:27:12.373855",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "account_number",
+  "account_name",
+  "account_category",
+  "transaction_type",
+  "amount",
+  "sol_id",
+  "agent",
+  "commission_payment_reference",
+  "particular",
+  "value_date",
+  "api_batch_number",
+  "is_processed",
+  "finacle_transaction_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "account_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Account Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "account_name",
+   "fieldtype": "Data",
+   "label": "Account Name"
+  },
+  {
+   "fieldname": "account_category",
+   "fieldtype": "Select",
+   "label": "Account Category",
+   "options": "Product GL\nTDS GL\nMobile Deduction GL\nPayable GL\nAgent Saving\nAgent Security\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "transaction_type",
+   "fieldtype": "Select",
+   "label": "Transaction Type",
+   "options": "Debit\nCredit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "reqd": 1
+  },
+  {
+   "description": "Branch/SOL ID, e.g. 1001",
+   "fieldname": "sol_id",
+   "fieldtype": "Data",
+   "label": "SOL ID"
+  },
+  {
+   "fieldname": "agent",
+   "fieldtype": "Link",
+   "label": "Agent",
+   "options": "Agent"
+  },
+  {
+   "fieldname": "commission_payment_reference",
+   "fieldtype": "Link",
+   "label": "Commission Payment",
+   "options": "Commission Payment"
+  },
+  {
+   "description": "Transaction particulars sent to Finacle",
+   "fieldname": "particular",
+   "fieldtype": "Small Text",
+   "label": "Particulars"
+  },
+  {
+   "fieldname": "value_date",
+   "fieldtype": "Date",
+   "label": "Value Date",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Identifies which balanced API batch contains this row",
+   "fieldname": "api_batch_number",
+   "fieldtype": "Int",
+   "label": "API Batch Number",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_processed",
+   "fieldtype": "Check",
+   "label": "Is Processed"
+  },
+  {
+   "description": "Associated successful Finacle transaction ID",
+   "fieldname": "finacle_transaction_id",
+   "fieldtype": "Data",
+   "label": "Finacle Transaction ID"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-10 13:36:29.934406",
+ "modified_by": "Administrator",
+ "module": "Banking Api",
+ "name": "Sahayog Journal Entry Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
