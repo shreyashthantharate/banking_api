@@ -629,6 +629,11 @@ WITH account_data AS (
             DATE '{dates['current_month_start']}'
             AND DATE '{dates['present_date']}'
         AND g.acct_cls_flg = 'N'
+        AND (
+                g.acct_cls_date IS NULL
+                OR TO_CHAR(g.acct_opn_date, 'YYYYMM') <>
+                TO_CHAR(g.acct_cls_date, 'YYYYMM')
+            )
     LEFT JOIN tbaadm.tam AS tam
         ON tam.acid = g.acid
     LEFT JOIN tbaadm.dtt AS dtt

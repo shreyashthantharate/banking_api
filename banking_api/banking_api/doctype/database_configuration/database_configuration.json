@@ -42,8 +42,7 @@
    "fieldname": "database_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Database Name",
-   "unique": 1
+   "label": "Database Name"
   },
   {
    "fieldname": "database",
@@ -54,7 +53,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-21 15:24:51.031107",
+ "modified": "2026-12-10 10:35:15.165900",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Database Configuration",
