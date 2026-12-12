@@ -2467,7 +2467,218 @@ def _get_deferred_product_codes():
     )
 
 
-def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
+def _get_agent_group_wise_commission_details(
+    agent_code=None,
+    agent_codes=None,
+    deferred_product_codes=None,
+    calculation_settings=None,
+):
+    """
+    Aggregate Commission totals per (agent_code, group_name) for non-deferred
+    Commission records.
+
+    Returns a tuple:
+        (grouped_by_agent, unique_groups)
+    where grouped_by_agent maps agent_code -> list of Group Wise Commission Details rows,
+    and unique_groups is a sorted list of distinct group_name values.
+    """
+    if agent_codes is not None:
+        cleaned_codes = tuple(
+            dict.fromkeys(str(a).strip() for a in agent_codes if a and str(a).strip())
+        )
+        if not cleaned_codes:
+            return {}, []
+    else:
+        cleaned_codes = None
+
+    if deferred_product_codes is None:
+        deferred_product_codes = _get_deferred_product_codes()
+
+    values = {}
+    conditions = [
+        "c.docstatus < 2",
+        "c.group_name IS NOT NULL",
+        "c.group_name != ''",
+    ]
+
+    if agent_code:
+        values["agent_code"] = str(agent_code).strip()
+        conditions.append("c.agent_code = %(agent_code)s")
+        select_agent = "%(agent_code)s AS agent_code"
+        group_by = "c.group_name"
+    elif cleaned_codes is not None:
+        values["agent_codes"] = cleaned_codes
+        conditions.append("c.agent_code IN %(agent_codes)s")
+        select_agent = "c.agent_code AS agent_code"
+        group_by = "c.agent_code, c.group_name"
+    else:
+        conditions.append("c.agent_code IS NOT NULL")
+        conditions.append("c.agent_code != ''")
+        select_agent = "c.agent_code AS agent_code"
+        group_by = "c.agent_code, c.group_name"
+
+    if deferred_product_codes:
+        placeholders = ", ".join(
+            [f"%(deferred_scheme_{i})s" for i in range(len(deferred_product_codes))]
+        )
+        conditions.append(f"c.scheme_code NOT IN ({placeholders})")
+        for i, scheme_code in enumerate(deferred_product_codes):
+            values[f"deferred_scheme_{i}"] = scheme_code
+
+    where_clause = " AND ".join(conditions)
+
+    rows = frappe.db.sql(
+        f"""
+        SELECT
+            {select_agent},
+            c.group_name AS group_name,
+            COALESCE(
+                SUM(CAST(NULLIF(TRIM(c.commission_amount), '') AS DECIMAL(18, 2))),
+                0
+            ) AS commission_amount,
+            COALESCE(
+                SUM(CAST(NULLIF(TRIM(c.security_deposit), '') AS DECIMAL(18, 2))),
+                0
+            ) AS security_deposit,
+            COALESCE(
+                SUM(CAST(NULLIF(TRIM(c.tds), '') AS DECIMAL(18, 2))),
+                0
+            ) AS tds,
+            COALESCE(
+                SUM(CAST(NULLIF(TRIM(c.netpay), '') AS DECIMAL(18, 2))),
+                0
+            ) AS netpay,
+            COALESCE(
+                MAX(CAST(NULLIF(TRIM(c.deduction), '') AS DECIMAL(18, 2))),
+                0
+            ) AS deduction
+        FROM `tabCommission` c
+        WHERE {where_clause}
+        GROUP BY {group_by}
+        """,
+        values,
+        as_dict=True,
+    )
+
+    if calculation_settings is None:
+        calculation_settings = _get_commission_calculation_settings()
+
+    grouped_by_agent = {}
+    unique_groups_set = set()
+
+    for row in rows:
+        row_agent_code = _safe_str(row.get("agent_code"))
+        group_name = _safe_str(row.get("group_name"))
+        if not row_agent_code or not group_name:
+            continue
+
+        unique_groups_set.add(group_name)
+
+        gross_commission = flt(
+            _round_calculation_amount(row.get("commission_amount"), calculation_settings)
+        )
+        security_deposit = flt(
+            _round_calculation_amount(row.get("security_deposit"), calculation_settings)
+        )
+        tds = flt(
+            _round_calculation_amount(row.get("tds"), calculation_settings)
+        )
+        netpay = flt(
+            _round_calculation_amount(row.get("netpay"), calculation_settings)
+        )
+        # Deduction is agent-level, so do not sum across records.
+        deduction = flt(
+            _round_calculation_amount(row.get("deduction"), calculation_settings)
+        )
+        final_netpay = flt(
+            _round_calculation_amount(netpay - deduction, calculation_settings)
+        )
+
+        grouped_by_agent.setdefault(row_agent_code, []).append({
+            "group_name": group_name,
+            "group_wise_gross_commission_amount": gross_commission,
+            "group_wise_security_deposit_amount": security_deposit,
+            "group_wise_tds_amount": tds,
+            "group_wise_netpay_amount": netpay,
+            "group_wise_deduction_amount": deduction,
+            "group_wise_final_netpay_amount": final_netpay,
+        })
+
+    for agent_rows in grouped_by_agent.values():
+        agent_rows.sort(key=lambda r: r["group_name"])
+
+    return grouped_by_agent, sorted(unique_groups_set)
+
+
+def _set_payment_group_wise_details(payment_doc, group_rows):
+    """Replace group_wise_details child table rows on a Commission Payment doc."""
+    payment_doc.set("group_wise_details", [])
+    for row in group_rows or []:
+        payment_doc.append("group_wise_details", row)
+
+
+@frappe.whitelist()
+def populate_group_wise_commission_details(agent_code=None, due_date=None):
+    """
+    Find all unique group_name values in Commission records and populate
+    group_wise_details on each agent's Normal Commission Payment record.
+    """
+    grouped_by_agent, unique_groups = _get_agent_group_wise_commission_details(
+        agent_code=agent_code
+    )
+
+    filters = {
+        "payment_type": "Normal",
+        "docstatus": ("<", 2),
+    }
+    if agent_code:
+        filters["agent_code"] = str(agent_code).strip()
+    if due_date:
+        filters["due_date"] = due_date
+
+    payment_names = frappe.get_all(
+        "Commission Payment",
+        filters=filters,
+        pluck="name",
+    )
+
+    updated_payments = []
+    skipped_payments = []
+
+    for idx, payment_name in enumerate(payment_names, start=1):
+        payment_doc = frappe.get_doc("Commission Payment", payment_name)
+        if payment_doc.payment_status in ("Processing", "Paid"):
+            skipped_payments.append(payment_name)
+            continue
+
+        doc_agent_code = _safe_str(payment_doc.agent_code)
+        _set_payment_group_wise_details(
+            payment_doc,
+            grouped_by_agent.get(doc_agent_code, []),
+        )
+        payment_doc.save(ignore_permissions=True)
+        updated_payments.append(payment_name)
+
+        if idx % 500 == 0:
+            frappe.db.commit()
+
+    frappe.db.commit()
+
+    return {
+        "unique_groups": unique_groups,
+        "updated_count": len(updated_payments),
+        "skipped_count": len(skipped_payments),
+        "updated_payments": updated_payments,
+    }
+
+
+def _create_normal_agent_payment_if_missing(
+    agent_code,
+    due_date=None,
+    group_rows=None,
+    deferred_product_codes=None,
+    calculation_settings=None,
+):
     """
     Create one consolidated Commission Payment record for one agent.
 
@@ -2480,7 +2691,8 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
     agent_code = str(agent_code).strip()
     due_date = due_date or frappe.utils.today()
 
-    deferred_product_codes = _get_deferred_product_codes()
+    if deferred_product_codes is None:
+        deferred_product_codes = _get_deferred_product_codes()
 
     deferred_condition = ""
     values = {"agent_code": agent_code}
@@ -2784,6 +2996,17 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
         payment_doc.commission_creation_date = commission_creation_date
 
         payment_doc.payment_status = "Pending"
+        if group_rows is None:
+            grouped_by_agent, _ = _get_agent_group_wise_commission_details(
+                agent_code=agent_code,
+                deferred_product_codes=deferred_product_codes,
+                calculation_settings=calculation_settings,
+            )
+            group_rows = grouped_by_agent.get(agent_code, [])
+        _set_payment_group_wise_details(
+            payment_doc,
+            group_rows,
+        )
         payment_doc.save(ignore_permissions=True)
 
         _link_commission_items_to_payment(
@@ -2852,6 +3075,18 @@ def _create_normal_agent_payment_if_missing(agent_code, due_date=None):
 
     payment_doc = frappe.get_doc(
         payment_data
+    )
+
+    if group_rows is None:
+        grouped_by_agent, _ = _get_agent_group_wise_commission_details(
+            agent_code=agent_code,
+            deferred_product_codes=deferred_product_codes,
+            calculation_settings=calculation_settings,
+        )
+        group_rows = grouped_by_agent.get(agent_code, [])
+    _set_payment_group_wise_details(
+        payment_doc,
+        group_rows,
     )
 
     payment_doc.insert(ignore_permissions=True)
@@ -6347,7 +6582,7 @@ def _calculate_non_deferred_commission_batch(
             ))
 
             commission_items.append((
-                frappe.generate_hash(length=10),
+                frappe.generate_hash(length=20),
                 now_ts,
                 now_ts,
                 "Administrator",
@@ -6532,10 +6767,20 @@ def _calculate_non_deferred_commission_batch(
 
     # Create or update Normal Commission Payment
     # once per affected agent.
+    deferred_product_codes = _get_deferred_product_codes()
+    grouped_by_agent, _ = _get_agent_group_wise_commission_details(
+        agent_codes=affected_agents,
+        deferred_product_codes=deferred_product_codes,
+        calculation_settings=calculation_settings,
+    )
+
     for agent_code in affected_agents:
         try:
             _create_normal_agent_payment_if_missing(
-                agent_code
+                agent_code,
+                group_rows=grouped_by_agent.get(agent_code, []),
+                deferred_product_codes=deferred_product_codes,
+                calculation_settings=calculation_settings,
             )
 
         except Exception:
@@ -6813,7 +7058,7 @@ def _calculate_eligible_amount_based_batch(
                 ))
 
                 commission_items.append((
-                    frappe.generate_hash(length=10),
+                    frappe.generate_hash(length=20),
                     now_ts,
                     now_ts,
                     "Administrator",
