@@ -20,6 +20,7 @@
   "source_deferred_detail",
   "agent_operative_account",
   "commission_request_reference",
+  "sol_id",
   "column_break_xlxm",
   "payment_type",
   "due_date",
@@ -254,13 +255,18 @@
    "fieldname": "group_wise_details_section",
    "fieldtype": "Section Break",
    "label": "Group Wise Details"
+  },
+  {
+   "fieldname": "sol_id",
+   "fieldtype": "Data",
+   "label": "Sol ID"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-10 17:17:53.357415",
+ "modified": "2026-12-14 13:27:05.303073",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Payment",
