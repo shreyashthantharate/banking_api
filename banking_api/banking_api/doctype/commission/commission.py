@@ -2794,6 +2794,9 @@ def _create_normal_agent_payment_if_missing(
         MAX(NULLIF(TRIM(c.agent_saving_account), ''))
             AS agent_saving_account,
 
+        MAX(NULLIF(TRIM(c.sol_id), ''))
+            AS sol_id,
+
         COALESCE(
             SUM(
                 CAST(
@@ -2899,6 +2902,7 @@ def _create_normal_agent_payment_if_missing(
     deduction_amount = flt(totals.get("deduction_amount"))
     final_netpay = flt(totals.get("final_netpay"))
     commission_creation_date = totals.get("commission_creation_date")
+    sol_id = _safe_str(totals.get("sol_id"))
 
     if gross_commission <= 0 and netpay_amount <= 0:
         return {
@@ -2994,6 +2998,8 @@ def _create_normal_agent_payment_if_missing(
             payment_data["final_netpay"]
         )
         payment_doc.commission_creation_date = commission_creation_date
+        if not payment_doc.sol_id and sol_id:
+            payment_doc.sol_id = sol_id
 
         payment_doc.payment_status = "Pending"
         if group_rows is None:
@@ -3054,6 +3060,7 @@ def _create_normal_agent_payment_if_missing(
         "agent_saving_account": (
             agent_saving_account
         ),
+        "sol_id": sol_id,
         "commission_creation_date": commission_creation_date,
         "payment_type": "Normal",
         "payment_year": 1,
@@ -7197,7 +7204,8 @@ def _create_missing_deferred_payments_optimized():
             ci.status,
             c.agent_code,
             c.agent_operative_account,
-            c.agent_saving_account
+            c.agent_saving_account,
+            c.sol_id
         FROM `tabCommission Item` ci
         INNER JOIN `tabCommission` c
             ON c.name = ci.parent
@@ -7261,6 +7269,7 @@ def _create_missing_deferred_payments_optimized():
             "agent_saving_account": (
                 item.agent_saving_account
             ),
+            "sol_id": _safe_str(item.sol_id),
             "payment_type": "Deferred",
             "payment_year": payment_year,
             "due_date": item.due_date,
@@ -7506,6 +7515,9 @@ def _create_deferred_payment_records(commission_doc):
             ),
             "agent_saving_account": (
                 commission_doc.agent_saving_account
+            ),
+            "sol_id": _safe_str(
+                commission_doc.sol_id
             ),
             "commission_creation_date": commission_doc.date,
             "payment_type": "Deferred",
