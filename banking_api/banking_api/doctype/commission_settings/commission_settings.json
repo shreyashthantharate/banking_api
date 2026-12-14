@@ -9,6 +9,7 @@
   "enable_commission_payment",
   "finacle_api_url",
   "debit_account_number",
+  "commission_gls",
   "debit_particulars",
   "credit_particulars",
   "last_payment_run",
@@ -321,7 +322,6 @@
    "label": "Demand Multiplier"
   },
   {
-   "default": "",
    "description": "Scheme codes separated by comma or new line. Example: 2005, 2006, 2010",
    "fieldname": "demand_multiplier_scheme_codes",
    "fieldtype": "Small Text",
@@ -340,13 +340,20 @@
    "fieldtype": "Select",
    "label": "Eligible Amount Setting",
    "options": "Whichever is minimum demand or collection\nWhichever is maximum demand or collection"
+  },
+  {
+   "fieldname": "commission_gls",
+   "fieldtype": "Table",
+   "label": "Commission GL",
+   "options": "Commission HO GL",
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-05 13:45:18.993412",
+ "modified": "2026-12-14 11:01:44.760768",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Settings",
