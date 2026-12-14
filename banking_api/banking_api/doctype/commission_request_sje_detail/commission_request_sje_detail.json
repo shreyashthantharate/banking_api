@@ -21,8 +21,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Transaction Stage",
-   "options": "\nGL Distribution\nAgent Payment",
-   "reqd": 1
+   "options": "\nGL Distribution\nAgent Payment"
   },
   {
    "fieldname": "batch_number",
@@ -67,7 +66,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-10 15:25:59.173322",
+ "modified": "2026-12-14 13:14:31.981226",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Commission Request SJE Detail",
