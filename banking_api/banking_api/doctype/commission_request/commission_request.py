@@ -99,7 +99,7 @@ class CommissionRequest(Document):
             )
 
         # =========================================
-        # APPROVED: Checker User + Payment Status
+        # APPROVED: Checker User + Enqueue SJE Workflow
         # =========================================
         elif self.workflow_state == "Approved":
 
@@ -118,49 +118,52 @@ class CommissionRequest(Document):
                 "checker_user_id"
             ).description = user_full_name
 
-            # Find linked Commission Payments
+            if not self.commission_date:
+                frappe.throw("Commission Date is required.")
+
+            # Verify linked Commission Payments using BOTH exact filters
             payment_docs = frappe.get_all(
                 "Commission Payment",
                 filters={
                     "commission_request_reference": self.name,
+                    "commission_creation_date": self.commission_date,
                     "docstatus": ("<", 2),
                 },
-                fields=["name", "payment_status"],
+                fields=["name"],
             )
 
             if not payment_docs:
-                frappe.msgprint(
-                    "No Commission Payment found linked with this Commission Request."
-                )
-                return
-
-            updated_count = 0
-            skipped_count = 0
-
-            # Update only Due payments
-            for payment_doc in payment_docs:
-
-                if payment_doc.payment_status != "Due":
-                    skipped_count += 1
-                    continue
-
-                frappe.db.set_value(
-                    "Commission Payment",
-                    payment_doc.name,
-                    "payment_status",
-                    "Paid",
+                frappe.throw(
+                    "No Commission Payment found linked with Commission Request {0} "
+                    "and Commission Date {1}.".format(
+                        self.name,
+                        self.commission_date,
+                    )
                 )
 
-                updated_count += 1
+            frappe.db.set_value(
+                "Commission Request",
+                self.name,
+                "execution_status",
+                "Pending",
+            )
+            self.execution_status = "Pending"
+
+            frappe.enqueue(
+                "banking_api.banking_api.doctype.commission_request.commission_sje_service.execute_commission_request_workflow",
+                queue="long",
+                timeout=3600,
+                enqueue_after_commit=True,
+                job_id=f"cr_sje::{self.name}",
+                commission_request_name=self.name,
+            )
 
             frappe.msgprint(
                 "Checker User ID: {0} ({1}). "
-                "{2} Commission Payment(s) marked as Paid. "
-                "{3} record(s) skipped."
+                "Sahayog Journal Entry execution queued for {2} Commission Payment(s)."
                 .format(
                     trimmed_user_id,
                     user_full_name,
-                    updated_count,
-                    skipped_count,
+                    len(payment_docs),
                 )
             )

@@ -37,7 +37,7 @@
    "fieldname": "account_category",
    "fieldtype": "Select",
    "label": "Account Category",
-   "options": "Product GL\nTDS GL\nMobile Deduction GL\nPayable GL\nAgent Saving\nAgent Security\nOther",
+   "options": "Product GL\nTDS GL\nMobile Deduction GL\nPayable GL\nAgent Saving\nAgent Operative\nAgent Security\nOther",
    "reqd": 1
   },
   {

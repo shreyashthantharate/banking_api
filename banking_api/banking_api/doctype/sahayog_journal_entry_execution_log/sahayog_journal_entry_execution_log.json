@@ -15,6 +15,7 @@
   "finacle_transaction_id",
   "request_payload",
   "response_payload",
+  "response_code",
   "response_message",
   "error_details",
   "http_status_code",
@@ -46,6 +47,7 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "execution_status",
    "fieldtype": "Select",
    "label": "Execution Status",
@@ -59,6 +61,7 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "description": "API response received time",
    "fieldname": "response_datetime",
    "fieldtype": "Datetime",
@@ -77,42 +80,56 @@
    "label": "Request Payload"
   },
   {
+   "allow_on_submit": 1,
    "description": "Complete XML response",
    "fieldname": "response_payload",
    "fieldtype": "Code",
    "label": "Response Payload"
   },
   {
+   "allow_on_submit": 1,
+   "description": "Finacle response or error code",
+   "fieldname": "response_code",
+   "fieldtype": "Data",
+   "label": "Response Code"
+  },
+  {
+   "allow_on_submit": 1,
    "description": "Finacle response message",
    "fieldname": "response_message",
    "fieldtype": "Small Text",
    "label": "Response Message"
   },
   {
+   "allow_on_submit": 1,
    "description": "Exception or failure details",
    "fieldname": "error_details",
    "fieldtype": "Long Text",
    "label": "Error Details"
   },
   {
+   "allow_on_submit": 1,
    "description": "HTTP response status",
    "fieldname": "http_status_code",
    "fieldtype": "Int",
    "label": "HTTP Status Code"
   },
   {
+   "allow_on_submit": 1,
    "default": "0",
    "fieldname": "is_retry",
    "fieldtype": "Check",
    "label": "Is Retry"
   },
   {
+   "allow_on_submit": 1,
    "description": "Retry schedule",
    "fieldname": "next_retry_date",
    "fieldtype": "Datetime",
    "label": "Next Retry Date"
   },
   {
+   "allow_on_submit": 1,
    "description": "API execution duration in seconds",
    "fieldname": "execution_duration",
    "fieldtype": "Float",
@@ -123,7 +140,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-10 13:50:38.352321",
+ "modified": "2026-12-15 12:43:34.611342",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Sahayog Journal Entry Execution Log",

@@ -13,6 +13,11 @@
   "debit_particulars",
   "credit_particulars",
   "last_payment_run",
+  "connection_timeout",
+  "read_timeout",
+  "ssl_verify",
+  "sje_max_retry_count",
+  "sje_retry_delay_minutes",
   "commission_calculation",
   "enable_commission_calculation_section",
   "calculate_commission",
@@ -91,6 +96,36 @@
    "fieldtype": "Datetime",
    "label": "Last Payment Run",
    "read_only": 1
+  },
+  {
+   "default": "10",
+   "fieldname": "connection_timeout",
+   "fieldtype": "Int",
+   "label": "Connection Timeout (Seconds)"
+  },
+  {
+   "default": "30",
+   "fieldname": "read_timeout",
+   "fieldtype": "Int",
+   "label": "Read Timeout (Seconds)"
+  },
+  {
+   "default": "0",
+   "fieldname": "ssl_verify",
+   "fieldtype": "Check",
+   "label": "Verify SSL Certificate"
+  },
+  {
+   "default": "10",
+   "fieldname": "sje_max_retry_count",
+   "fieldtype": "Int",
+   "label": "SJE Maximum Retry Count"
+  },
+  {
+   "default": "30",
+   "fieldname": "sje_retry_delay_minutes",
+   "fieldtype": "Int",
+   "label": "SJE Retry Delay (Minutes)"
   },
   {
    "fieldname": "commission_calculation",

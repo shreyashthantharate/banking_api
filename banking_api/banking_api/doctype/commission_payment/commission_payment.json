@@ -43,6 +43,9 @@
   "paid_on",
   "column_break_sadq",
   "transaction_id",
+  "gl_distribution_transaction_id",
+  "gl_distribution_sje",
+  "agent_payment_sje",
   "retry_count",
   "failure_reason"
  ],
@@ -183,6 +186,26 @@
    "fieldname": "transaction_id",
    "fieldtype": "Data",
    "label": "Transaction ID"
+  },
+  {
+   "fieldname": "gl_distribution_transaction_id",
+   "fieldtype": "Data",
+   "label": "GL Distribution Transaction ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gl_distribution_sje",
+   "fieldtype": "Link",
+   "label": "GL Distribution SJE",
+   "options": "Sahayog Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "agent_payment_sje",
+   "fieldtype": "Link",
+   "label": "Agent Payment SJE",
+   "options": "Sahayog Journal Entry",
+   "read_only": 1
   },
   {
    "fieldname": "payment_status_section",

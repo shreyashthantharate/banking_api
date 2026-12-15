@@ -187,7 +187,8 @@ scheduler_events = {
     # run share application sync and database integration hourly sync
     "hourly": [
         "banking_api.banking_api.doctype.share_application_settings.share_application_settings.run_share_application_sync_manual",
-        "banking_api.banking_api.doctype.database_integration.database_integration.execute_hourly_sync"
+        "banking_api.banking_api.doctype.database_integration.database_integration.execute_hourly_sync",
+        "banking_api.banking_api.doctype.commission_request.commission_sje_service.process_due_sje_retries"
     ],
     "daily": [
         "banking_api.banking_api.doctype.database_integration.database_integration.execute_daily_sync",

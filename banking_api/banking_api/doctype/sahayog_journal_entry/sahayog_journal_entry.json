@@ -25,10 +25,15 @@
   "source_document",
   "commission_request",
   "parent_sahayog_journal_entry",
+  "logical_batch_number",
+  "sol_from",
+  "sol_to",
+  "source_snapshot_hash",
   "transaction_totals_section",
   "total_debit",
   "total_credit",
   "difference_amount",
+  "currency",
   "finacle_execution_information",
   "finacle_status",
   "finacle_transaction_id",
@@ -43,6 +48,7 @@
   "is_submitted_for_execution",
   "is_locked_entry",
   "execution_completed",
+  "execution_started_on",
   "completed_on",
   "execution_logs"
  ],
@@ -79,6 +85,7 @@
    "label": "Transaction Purpose"
   },
   {
+   "allow_on_submit": 1,
    "description": "Current Status of the Transaction",
    "fieldname": "transaction_status",
    "fieldtype": "Select",
@@ -104,6 +111,7 @@
    "label": "Scheduled Time"
   },
   {
+   "allow_on_submit": 1,
    "description": "Actual successful posting date",
    "fieldname": "posting_date",
    "fieldtype": "Date",
@@ -167,6 +175,31 @@
    "options": "Sahayog Journal Entry"
   },
   {
+   "fieldname": "logical_batch_number",
+   "fieldtype": "Int",
+   "label": "Logical Batch Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sol_from",
+   "fieldtype": "Data",
+   "label": "SOL From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sol_to",
+   "fieldtype": "Data",
+   "label": "SOL To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_snapshot_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Source Snapshot Hash",
+   "read_only": 1
+  },
+  {
    "fieldname": "transaction_totals_section",
    "fieldtype": "Section Break",
    "label": "Transaction Totals"
@@ -190,11 +223,18 @@
    "reqd": 1
   },
   {
+   "default": "INR",
+   "fieldname": "currency",
+   "fieldtype": "Data",
+   "label": "Currency"
+  },
+  {
    "fieldname": "finacle_execution_information",
    "fieldtype": "Section Break",
    "label": "Finacle Execution Information"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "finacle_status",
    "fieldtype": "Select",
    "label": "Finacle Status",
@@ -202,28 +242,33 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "finacle_transaction_id",
    "fieldtype": "Data",
    "label": "Finacle Transaction ID"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "finacle_transaction_date",
    "fieldtype": "Datetime",
    "label": "Finacle Transaction Date"
   },
   {
+   "allow_on_submit": 1,
    "description": "Last API execution attempt",
    "fieldname": "last_execution_date",
    "fieldtype": "Datetime",
    "label": "Last Execution Date"
   },
   {
+   "allow_on_submit": 1,
    "description": "Scheduled retry date",
    "fieldname": "next_retry_date",
    "fieldtype": "Datetime",
    "label": "Next Retry Date"
   },
   {
+   "allow_on_submit": 1,
    "default": "0",
    "fieldname": "retry_count",
    "fieldtype": "Int",
@@ -238,12 +283,14 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "description": "Last execution error",
    "fieldname": "last_error",
    "fieldtype": "Long Text",
    "label": "Last Error"
   },
   {
+   "allow_on_submit": 1,
    "description": "Latest complete Finacle response",
    "fieldname": "finacle_response",
    "fieldtype": "Code",
@@ -255,30 +302,42 @@
    "label": "Execution Control"
   },
   {
+   "allow_on_submit": 1,
    "default": "0",
    "fieldname": "is_submitted_for_execution",
    "fieldtype": "Check",
    "label": "Is Submitted for Execution"
   },
   {
+   "allow_on_submit": 1,
    "default": "0",
    "fieldname": "is_locked_entry",
    "fieldtype": "Check",
    "label": "Is Locked"
   },
   {
+   "allow_on_submit": 1,
    "default": "0",
    "fieldname": "execution_completed",
    "fieldtype": "Check",
    "label": "Execution Completed"
   },
   {
+   "allow_on_submit": 1,
+   "fieldname": "execution_started_on",
+   "fieldtype": "Datetime",
+   "label": "Execution Started On",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
    "description": "Final successful completion date time",
    "fieldname": "completed_on",
    "fieldtype": "Datetime",
    "label": "Completed On"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "execution_logs",
    "fieldtype": "Table",
    "label": "Execution Logs",
@@ -289,7 +348,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-10 15:25:54.519268",
+ "modified": "2026-12-15 12:52:00.464298",
  "modified_by": "Administrator",
  "module": "Banking Api",
  "name": "Sahayog Journal Entry",
@@ -306,6 +365,25 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Commission Request Checker"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Commission Admin User",
    "submit": 1,
    "write": 1
   }
